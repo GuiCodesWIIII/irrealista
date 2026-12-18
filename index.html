@@ -106,7 +106,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .cue span{font:400 16px/24px var(--body);white-space:pre-line}
 .cue:hover{opacity:.85}
 @media (prefers-reduced-motion:reduce){.ban div{animation:none}}
-#dith{position:fixed;inset:0;z-index:45;pointer-events:none;mix-blend-mode:difference}
+#dith{position:fixed;left:0;top:0;z-index:45;pointer-events:none;mix-blend-mode:difference}
 </style></head><body><div id="app">
 <header id="hero"><canvas id="pic" width="860" height="839"></canvas>
 <h1 id="t" class="up">(I)rrealista</h1>
@@ -280,28 +280,32 @@ function closeOv(){if(!cur)return;ovb.classList.remove('on');ovb.setAttribute('a
 ovb.addEventListener('mousedown',e=>{if(e.target===ovb)closeOv()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeOv()});
 $('#opp').onclick=()=>{if(pane.classList.contains('error')&&VIDEO[cur.k]){pane.classList.remove('error');setLoading(true);vid.load()}setPlay(!vplay)};vid.addEventListener('loadstart',()=>setLoading(true));vid.addEventListener('canplay',()=>setLoading(false));vid.addEventListener('playing',()=>setLoading(false));vid.addEventListener('waiting',()=>setLoading(true));vid.addEventListener('stalled',()=>setLoading(true));vid.addEventListener('error',()=>{setLoading(false);pane.classList.add('error');$('#opp').setAttribute('aria-label','Video failed to load. Tap to retry')});vid.addEventListener('play',()=>renderPlay(true));vid.addEventListener('pause',()=>renderPlay(false));vid.addEventListener('ended',()=>setPlay(false));
-/* ---------- dither cursor: Bayer-dithered dot trail on the pointer ---------- */
+/* ---------- dither cursor: decaying dither field rendered through a Bayer matrix ---------- */
 if(!reduce&&matchMedia('(pointer:fine)').matches){
- const dc=document.createElement('canvas');dc.id='dith';document.body.appendChild(dc);
+ const dc=document.createElement('canvas');dc.id='dith';dc.style.cssText='position:fixed;left:0;top:0;z-index:45;pointer-events:none;mix-blend-mode:difference';document.body.appendChild(dc);
  const dg=dc.getContext('2d'),BY=[0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21];
- const LIFE=.7,SP=12,R0=70,S=3,CAP=.58;
- let mx=0,my=0,lpx=-1e4,lpy=-1e4,inW=false,pu=0,lt=performance.now(),pts=[],moved=0,hg=0;
- const dsize=()=>{const d=Math.min(2,devicePixelRatio||1);dc.width=innerWidth*d;dc.height=innerHeight*d;dg.setTransform(d,0,0,d,0,0)};
+ const S=4,DECAY=2.5,CUT=.004;
+ let W=0,H=0,F=null,lt=performance.now(),px=-1e4,py=-1e4;
+ const dsize=()=>{const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;
+  dc.width=W*d;dc.height=H*d;dc.style.width=W+'px';dc.style.height=H+'px';dg.setTransform(d,0,0,d,0,0);
+  F=new Float32Array(Math.ceil(W/S)*Math.ceil(H/S))};
  dsize();addEventListener('resize',dsize);
- addEventListener('pointermove',e=>{inW=true;mx=e.clientX;my=e.clientY});
- addEventListener('pointerdown',e=>{inW=true;mx=e.clientX;my=e.clientY;pu=1;moved=performance.now()});
- document.documentElement.addEventListener('mouseleave',()=>{inW=false});
- const dot=(x,y,R,g)=>{dg.fillStyle='#aece33';const x0=Math.floor((x-R)/S)*S,y0=Math.floor((y-R)/S)*S;
-  for(let yy=y0;yy<=y+R;yy+=S)for(let xx=x0;xx<=x+R;xx+=S){const dd=Math.hypot(xx+S/2-x,yy+S/2-y);if(dd>R)continue;
-   const r=((yy/S)%8+8)%8,c=((xx/S)%8+8)%8;
-   if(Math.min(CAP,(1-dd/R)*g*1.05)>(BY[r*8+c]+.5)/64)dg.fillRect(xx,yy,S,S)}};
- (function dloop(now){const dt=Math.min(.05,(now-lt)/1000);lt=now;pu*=Math.exp(-dt*4.5);
-  if(inW&&Math.hypot(mx-lpx,my-lpy)>SP){pts.push({x:mx,y:my,t:now});lpx=mx;lpy=my;moved=now;if(pts.length>40)pts.shift()}
-  pts=pts.filter(p=>now-p.t<LIFE);
-  const tg=inW?1-clamp((now-moved)/500,0,1):0;hg+=(tg-hg)*(1-Math.exp(-dt*9));
-  dg.clearRect(0,0,innerWidth,innerHeight);
-  for(const p of pts){const a=(now-p.t)/LIFE;dot(p.x,p.y,R0*(.45+.55*(1-a)),1-a)}
-  if(hg>.02)dot(mx,my,R0*(1+.4*pu),hg);
+ const splat=(x,y,R)=>{const gw=Math.ceil(W/S),gh=Math.ceil(H/S),rr=R/S,cx=x/S,cy=y/S;
+  const y0=Math.max(0,Math.floor(cy-rr)),y1=Math.min(gh-1,Math.ceil(cy+rr)),x0=Math.max(0,Math.floor(cx-rr)),x1=Math.min(gw-1,Math.ceil(cx+rr));
+  for(let gy=y0;gy<=y1;gy++)for(let gx=x0;gx<=x1;gx++){const dd=Math.hypot(gx+.5-cx,gy+.5-cy);if(dd>rr)continue;
+   const v=1-dd/rr,i=gy*gw+gx;if(v>F[i])F[i]=v}};
+ addEventListener('pointermove',e=>{const x=e.clientX,y=e.clientY,n=Math.hypot(x-px,y-py);
+  if(px>-9e3&&n>0){const st=S/2,steps=Math.min(60,Math.ceil(n/st));for(let i=1;i<=steps;i++)splat(px+(x-px)*i/steps,py+(y-py)*i/steps,48)}
+  else if(px<=-9e3)splat(x,y,48);
+  px=x;py=y});
+ addEventListener('pointerdown',e=>splat(e.clientX,e.clientY,76));
+ document.documentElement.addEventListener('mouseleave',()=>{px=-1e4;py=-1e4});
+ (function dloop(now){const dt=Math.min(.05,(now-lt)/1000);lt=now;
+  const gw=Math.ceil(W/S),gh=Math.ceil(H/S),k=Math.exp(-dt*DECAY);
+  dg.clearRect(0,0,W,H);dg.fillStyle='#aece33';
+  for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){const i=gy*gw+gx;let f=F[i];if(f<=CUT)continue;
+   f*=k;F[i]=f;if(f<=CUT)continue;
+   if(f>(BY[(gy%8)*8+(gx%8)]+.5)/64)dg.fillRect(gx*S,gy*S,S,S)}
   requestAnimationFrame(dloop)})(lt);
 }
 </script></body></html>
