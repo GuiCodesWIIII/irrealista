@@ -23,8 +23,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #hero>*{position:absolute}
 #pic{left:420px;top:0;width:860px;height:839px;image-rendering:pixelated}
 #t{left:50px;top:50px;width:336px;font:100px/120px var(--display);overflow-wrap:anywhere}
-#def{left:50px;top:310px;width:407px;font-size:10px}
-#sub{left:50px;top:394px;width:388px;font-size:20px;line-height:22px}
+#def{left:50px;top:340px;width:407px;font-size:10px}
+#sub{left:50px;top:424px;width:388px;font-size:20px;line-height:22px}
 #dat{left:50px;top:820px;font-size:20px;line-height:22px}
 #c1{position:relative}
 .stage{position:sticky;top:0;height:var(--vh);overflow:hidden}
@@ -109,12 +109,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #dith{position:fixed;left:0;top:0;z-index:45;pointer-events:none;mix-blend-mode:difference}
 /* typewriter caret */
 #def .caret{display:inline-block;width:6px;height:10px;margin-left:1px;background:var(--lime);vertical-align:-1px;animation:blink 1s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
-/* credible-font hover scramble */
-.scr-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.scr-sp{visibility:hidden}
-.scr-ly{position:absolute;left:0;top:0;white-space:pre;font-family:var(--mono)}
-</style></head><body><div id="app">
+@keyframes blink{50%{opacity:0}}</head><body><div id="app">
 <header id="hero"><canvas id="pic" width="860" height="839"></canvas>
 <h1 id="t" class="up">(I)rrealista<canvas aria-hidden="true"></canvas></h1>
 <p id="def" class="up">irrealista, adjective (Portuguese) | English: unrealistic. : Not based on reality; impractical or unlikely to happen or be achieved.</p>
@@ -126,10 +121,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <section id="fin"><div class="nowstage"><p class="up">Now on to:</p></div><div id="nsp"></div>
 <div class="ban" aria-hidden="true"><div id="mq"></div></div>
 <section id="map">
-<h2 class="big" data-scramble style="left:214px;top:177px">the</h2>
-<h2 class="big" data-scramble style="left:50px;top:341px">good</h2>
-<h2 class="big" data-scramble style="left:44px;top:540px">stuff</h2>
-<span class="up" data-scramble style="left:62px;top:339px;font:48.9px/1.2 var(--display);position:absolute">(Not so)</span>
+<h2 class="big" style="left:214px;top:177px">the</h2>
+<h2 class="big" style="left:50px;top:341px">good</h2>
+<h2 class="big" style="left:44px;top:540px">stuff</h2>
+<span class="up" style="left:62px;top:339px;font:48.9px/1.2 var(--display);position:absolute">(Not so)</span>
 <svg id="msvg" width="729" height="720" viewBox="0 0 729 720" aria-hidden="true"><defs>
 <filter id="rough" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7"/></filter>
 <filter id="spk" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".32" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 .15 0 0 0 0 .18 0 0 0 0 .05 0 0 0 -9 4.6"/></filter>
@@ -143,7 +138,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 </section>
 <div id="lime"></div></section></div>
 <div id="ovb" aria-hidden="true"><div id="ov" role="dialog" aria-modal="true" aria-labelledby="oh">
-<div class="ovl"><h3 id="oh" data-scramble></h3><b class="sl">Subtitles:</b><p id="osub" aria-live="polite"></p><div id="opr"></div></div>
+<div class="ovl"><h3 id="oh"></h3><b class="sl">Subtitles:</b><p id="osub" aria-live="polite"></p><div id="opr"></div></div>
 <div class="ovv"><video id="ovid" playsinline preload="metadata"></video><div id="oph">Video file not added yet</div><button id="opp" aria-label="Play video"><span><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span><i class="spin" aria-hidden="true"></i></button></div>
 <div class="ovr"><h4>Transcript</h4><small id="olg"></small><div id="otr"></div></div></div></div>
 <script>
@@ -219,7 +214,7 @@ const hash=(a,b)=>{let h=(a*374761393+b*668265263)|0;h=(h^(h>>>13))*1274126177|0
 let HD=[];
 function paint(h,P){const d=h.out.data,T=h.T,ink=h.ink,n=T.length,p=P*1.02+.012;for(let i=0;i<n;i++){const a=ink[i*4+3];d[i*4+3]=a?(a*Math.min(1,Math.max(0,(p-T[i])*60)))|0:0}
  const c=h.ctx;c.putImageData(h.out,0,0);c.fillStyle='#aece33';
- for(const r of h.drips){const f=Math.min(1,Math.max(0,(p-r.t)/.1));if(f<=0)continue;const L=r.len*(1-Math.pow(1-f,2.2)),k=h.K;const sx=Math.sin(h.rot),sy=Math.cos(h.rot);c.strokeStyle='#aece33';c.lineCap='round';c.lineWidth=r.w*k;c.beginPath();c.moveTo((r.x-2*sx)*k,(r.y-2*sy)*k);c.lineTo((r.x+L*sx)*k,(r.y+L*sy)*k);c.stroke();c.beginPath();c.arc((r.x+L*sx)*k,(r.y+L*sy)*k,r.w*.72*k,0,7);c.fill()}
+ for(const r of h.drips){const f=Math.min(1,Math.max(0,(p-r.t)/.1));if(f<=0)continue;const L=Math.min(r.len,h.dcap)*(1-Math.pow(1-f,2.2)),k=h.K;const sx=Math.sin(h.rot),sy=Math.cos(h.rot);c.strokeStyle='#aece33';c.lineCap='round';c.lineWidth=r.w*k;c.beginPath();c.moveTo((r.x-2*sx)*k,(r.y-2*sy)*k);c.lineTo((r.x+L*sx)*k,(r.y+L*sy)*k);c.stroke();c.beginPath();c.arc((r.x+L*sx)*k,(r.y+L*sy)*k,r.w*.72*k,0,7);c.fill()}
  h.last=P}
 function initHeads(){const K2=Math.min(2,Math.max(1,Math.ceil(Z*(devicePixelRatio||1)))),pad=20;
  HD=[];const build=(el,o,i)=>{fs=o.fs||121.63,lh=o.lh||182,lines=o.s.split('<br>').map(t=>t.toUpperCase()),cv=el.querySelector('canvas');
@@ -254,11 +249,11 @@ function initHeads(){const K2=Math.min(2,Math.max(1,Math.ceil(Z*(devicePixelRati
   for(let pass=0;pass<2;pass++)for(let p=w1+1;p<n1-w1-1;p++)if(T1[p]<0)for(const o of nb){if(T1[p+o]>=0){T1[p]=T1[p+o];break}}
   const T=new Float32Array(cw*ch);for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const idx=y*cw+x;if(ink[idx*4+3]<8){T[idx]=2;continue}const v=T1[((y/K2)|0)*w1+((x/K2)|0)];T[idx]=(v<0?.99:v)+(hash(x,y)-.5)*.012}
   const out=new ImageData(cw,ch);for(let k=0;k<cw*ch;k++){out.data[k*4]=174;out.data[k*4+1]=206;out.data[k*4+2]=51}
-  const h={ctx:cv.getContext('2d'),ink,T,out,drips,K:K2,rot:o.r*Math.PI/180,cur:reduce?1:0,last:-1};paint(h,h.cur);return h};
+  const h={ctx:cv.getContext('2d'),ink,T,out,drips,K:K2,rot:o.r*Math.PI/180,cur:reduce?1:0,last:-1,dcap:o.dcap||1e4};paint(h,h.cur);return h};
  [...document.querySelectorAll('.h')].forEach((el,i)=>setTimeout(()=>{HD[i]=build(el,TX[i].h,i)},i*90));
  setTimeout(()=>{const t=$('#t');if(!t||!t.firstChild||t.firstChild.nodeType!==3)return;const tn=t.firstChild,txt=tn.textContent,n=txt.length,rg=document.createRange(),lines=[];let st=0,top=null;
   for(let i=0;i<n;i++){rg.setStart(tn,i);rg.setEnd(tn,i+1);const r=rg.getClientRects()[0],y=r?Math.round(r.top):0;if(top===null)top=y;else if(y!==top){lines.push(txt.slice(st,i));st=i;top=y}}
-  lines.push(txt.slice(st));t.style.color='transparent';HH=build(t,{s:lines.join('<br>'),fs:100,lh:120,r:0},-1)},0)}
+  lines.push(txt.slice(st));t.style.color='transparent';HH=build(t,{s:lines.join('<br>'),fs:100,lh:120,r:0,dcap:22},-1)},0)}
 let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(initHeads,250)});
 (document.fonts&&document.fonts.load?document.fonts.load('121px Credible','Aa'):Promise.resolve()).then(()=>document.fonts.ready).then(initHeads,initHeads);
 /* ---------- hero pixel reveal ---------- */
@@ -331,21 +326,5 @@ if(!reduce&&matchMedia('(pointer:fine)').matches){
    if(f>(BY[(gy%8)*8+(gx%8)]+.5)/64)dg.fillRect(gx*S,gy*S,S,S)}
   requestAnimationFrame(dloop)})(lt);
 }
-/* ---------- credible-font hover scramble: two-phase, resolved in Cutive Mono ---------- */
-if(!reduce){
- const CHARS=" .'`\"'`,:;il!i><~+_-?][}{1)(|\\/tfjrxnuvczxyujclq0ozmwqpdbkhao*#mw&8%b@$";
- document.querySelectorAll('[data-scramble]').forEach(el=>{
-  let raf=0,last=0;
-  el.addEventListener('mouseenter',()=>{
-   const old=el.querySelector('.scr-sp'),txt=(old?old.textContent:el.textContent).trim();
-   if(!txt)return;
-   if(raf)cancelAnimationFrame(raf);
-   let sr=el.querySelector('.scr-sr'),sp=old,lay=el.querySelector('.scr-ly');
-   if(!sr){sr=document.createElement('span');sr.className='scr-sr';sp=document.createElement('span');sp.className='scr-sp';lay=document.createElement('span');lay.className='scr-ly';el.textContent='';el.append(sr,sp,lay)}
-   sr.textContent=txt;sp.textContent=txt;
-   const d=parseFloat(el.dataset.scrambleDuration||'800'),t0=performance.now();last=0;
-   (function f(n){const p=Math.min(1,(n-t0)/d),rev=Math.floor(p*txt.length);
-    if(n-last>36){last=n;let s='';for(let i=0;i<txt.length;i++){const c=txt[i];s+=(i<rev||/\s/.test(c))?c:CHARS[Math.random()*CHARS.length|0]}lay.textContent=s}
-    if(p<1)raf=requestAnimationFrame(f);else{lay.textContent=txt;raf=0}})(t0)})})
-}
-</script></body></html>
+</script>
+</body></html>
