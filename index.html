@@ -280,24 +280,29 @@ function closeOv(){if(!cur)return;ovb.classList.remove('on');ovb.setAttribute('a
 ovb.addEventListener('mousedown',e=>{if(e.target===ovb)closeOv()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeOv()});
 $('#opp').onclick=()=>{if(pane.classList.contains('error')&&VIDEO[cur.k]){pane.classList.remove('error');setLoading(true);vid.load()}setPlay(!vplay)};vid.addEventListener('loadstart',()=>setLoading(true));vid.addEventListener('canplay',()=>setLoading(false));vid.addEventListener('playing',()=>setLoading(false));vid.addEventListener('waiting',()=>setLoading(true));vid.addEventListener('stalled',()=>setLoading(true));vid.addEventListener('error',()=>{setLoading(false);pane.classList.add('error');$('#opp').setAttribute('aria-label','Video failed to load. Tap to retry')});vid.addEventListener('play',()=>renderPlay(true));vid.addEventListener('pause',()=>renderPlay(false));vid.addEventListener('ended',()=>setPlay(false));
-/* ---------- dither cursor: Bayer-dithered blob trailing the pointer ---------- */
+/* ---------- dither cursor: Bayer-dithered dot trail following the pointer ---------- */
 if(!reduce&&matchMedia('(pointer:fine)').matches){
  const dc=document.createElement('canvas');dc.id='dith';document.body.appendChild(dc);
  const dg=dc.getContext('2d'),BY=[0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21];
- let mx=-9e3,my=-9e3,fx=mx,fy=my,pu=0,lt=performance.now();
+ const LIFE=.95,SP=14,R0=62;
+ let mx=0,my=0,fx=0,fy=0,inW=false,pu=0,lt=performance.now(),pts=[],last={x:1e9,y:1e9},moved=0,hg=0;
  const dsize=()=>{const d=Math.min(2,devicePixelRatio||1);dc.width=innerWidth*d;dc.height=innerHeight*d;dg.setTransform(d,0,0,d,0,0)};
  dsize();addEventListener('resize',dsize);
- addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});
- addEventListener('pointerdown',e=>{mx=e.clientX;my=e.clientY;pu=1});
- document.documentElement.addEventListener('mouseleave',()=>{mx=-9e3;my=-9e3});
+ addEventListener('pointermove',e=>{inW=true;mx=e.clientX;my=e.clientY});
+ addEventListener('pointerdown',e=>{inW=true;mx=e.clientX;my=e.clientY;pu=1;moved=performance.now()});
+ document.documentElement.addEventListener('mouseleave',()=>{inW=false});
+ const dot=(x,y,R,g)=>{dg.fillStyle='#aece33';const x0=Math.floor((x-R)/5)*5,y0=Math.floor((y-R)/5)*5;
+  for(let yy=y0;yy<=y+R;yy+=5)for(let xx=x0;xx<=x+R;xx+=5){const dd=Math.hypot(xx+2.5-x,yy+2.5-y);if(dd>R)continue;
+   const r=((yy/5)%8+8)%8,c=((xx/5)%8+8)%8;
+   if((1-dd/R)*g>(BY[r*8+c]+.5)/64)dg.fillRect(xx,yy,5,5)}};
  (function dloop(now){const dt=Math.min(.05,(now-lt)/1000);lt=now;pu*=Math.exp(-dt*4.5);
+  const k=1-Math.exp(-dt*10);fx+=(mx-fx)*k;fy+=(my-fy)*k;
+  if(inW&&Math.hypot(fx-last.x,fy-last.y)>SP){pts.push({x:fx,y:fy,t:now});last={x:fx,y:fy};moved=now;if(pts.length>48)pts.shift()}
+  pts=pts.filter(p=>now-p.t<LIFE);
+  const tg=inW?1-clamp((now-moved)/700,0,1):0;hg+=(tg-hg)*(1-Math.exp(-dt*9));
   dg.clearRect(0,0,innerWidth,innerHeight);
-  fx+=(mx-fx)*(1-Math.exp(-dt*11));fy+=(my-fy)*(1-Math.exp(-dt*11));
-  if(mx>-9e3){const R=64*(1+.45*pu),s=5;dg.fillStyle='#aece33';
-   const x0=Math.floor((fx-R)/s)*s,y0=Math.floor((fy-R)/s)*s;
-   for(let y=y0;y<=fy+R;y+=s)for(let x=x0;x<=fx+R;x+=s){const dd=Math.hypot(x+s/2-fx,y+s/2-fy);if(dd>R)continue;
-    const r=((y/s)%8+8)%8,c=((x/s)%8+8)%8;
-    if(1-dd/R>(BY[r*8+c]+.5)/64)dg.fillRect(x,y,s,s)}}
+  for(const p of pts){const a=(now-p.t)/LIFE;dot(p.x,p.y,R0*(.4+.6*(1-a)),.6+.4*(1-a))}
+  if(hg>.02)dot(fx,fy,R0*(1+.45*pu),hg);
   requestAnimationFrame(dloop)})(lt);
 }
 </script></body></html>
