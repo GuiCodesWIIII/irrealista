@@ -123,10 +123,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #def .caret{display:inline-block;width:6px;height:10px;margin-left:1px;background:var(--lime);vertical-align:-1px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 
-#ldr{position:fixed;inset:0;z-index:200;background:#000;transition:opacity .55s ease}
-#ldr.out{opacity:0;pointer-events:none}
+#ldr{position:fixed;inset:0;z-index:200;background:#000;transition:transform .65s cubic-bezier(.65,0,.35,1)}
+#ldr.out{transform:translateY(-102%);pointer-events:none}
 #ldc{display:block;position:absolute;left:0;top:0}
-#ldh{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font:10px/12px var(--mono);color:var(--lime);letter-spacing:.22em;text-transform:uppercase;opacity:.55;animation:ldhint 1.8s ease-in-out infinite}
+#ldh{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);font:13px/15px var(--mono);color:var(--lime);letter-spacing:.22em;text-transform:uppercase;opacity:.55;animation:ldhint 1.8s ease-in-out infinite}
 @keyframes ldhint{50%{opacity:.12}}
 body.ld{overflow:hidden}
 body.m{background-position:10px 2px,10px 2px;-webkit-tap-highlight-color:transparent}
@@ -269,14 +269,17 @@ const bez=(x,x1=.22,y1=.02,x2=.18,y2=1)=>{let t=x;for(let n=0;n<6;n++){const u=1
 /* timeline (viewport heights since the chart pins): bars grow across texts 1 and 2, then crossfade to chart 2, wage line draws across texts 3 and 4 */
 const BS=.5,BE=B[2]-.8,WS=B[2]+.4,WE=B[3]+1.9,WIN=.22;
 let cb=reduce?1:0,cw=reduce?1:0,last=performance.now();
-let HH=null,heroT0=0,heroStarted=false,heroRevealed=false,heroIm=null,defTyped=false;
+let HH=null,heroStarted=false,heroIm=null,defTyped=false,defTn=null,defCar=null,defN=0;
 function frame(now){const dt=Math.min(.05,(now-last)/1000),k=1-Math.exp(-dt*8);last=now;
  const s=-$('#c1').getBoundingClientRect().top/VHR();
  cb+=((reduce?1:clamp((s-BS)/(BE-BS)))-cb)*k;cw+=((reduce?1:clamp((s-WS)/(WE-WS)))-cw)*k;
  for(let i=0;i<36;i++){const t=bez(clamp((cb-i/35*(1-WIN))/WIN));bars1[i].style.transform=`scale(${.66+.34*t},${t})`}
  const wl=$('#wl');if(wl){const f=clamp(cw*8);$('#lgd').style.opacity=f;$('#wsrc').style.opacity=f;wl.style.strokeDashoffset=1-cw;document.querySelectorAll('.wd').forEach((d,i)=>{const t=clamp(cw*11-i);d.style.opacity=t;d.style.transform=`scale(${t})`})}
  HD.forEach((h,i)=>{const start=B[i]+ST[i].e-.5,tp=reduce?1:clamp((s-start)/2.1);h.cur+=(tp-h.cur)*k;if(Math.abs(h.cur-h.last)>.003)paint(h,h.cur);const b=stEl.children[i].querySelector('.b'),bp=reduce?1:clamp((s-(start+2.1+.28+i*.14))/.72); b.style.opacity=bp;b.style.transform=`translateY(${(1-bp)*14}px)`});
- if(HH&&heroT0){const tp=reduce?1:clamp((now-heroT0)/1800);HH.cur+=(tp-HH.cur)*k;if(Math.abs(HH.cur-HH.last)>.003)paint(HH,HH.cur)}
+ if(heroStarted){const hp=reduce?1:clamp(scrollY/(VHR()*.6));
+  if(HH){HH.cur+=(hp-HH.cur)*k;if(Math.abs(HH.cur-HH.last)>.003)paint(HH,HH.cur)}
+  if(heroIm)reveal(hp*1.2,heroIm);
+  if(defTn){const n2=Math.round(hp*DEF.length);if(n2!==defN){defN=n2;defTn.data=DEF.slice(0,n2)}if(n2>=DEF.length&&defCar){defCar.remove();defCar=null}}}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 /* ---------- headings: sprayed on letter by letter as you scroll ---------- */
@@ -330,18 +333,13 @@ let rt=0,lw=innerWidth;addEventListener('resize',()=>{if(innerWidth===lw)return;
 const pic=$('#pic'),g=pic.getContext('2d');g.imageSmoothingEnabled=false;
 const pop=new Map(SQ.map(([c,r,t])=>[c+':'+r,t])),shown=new Set();
 function reveal(t,src){for(let c=1;c<=20;c++)for(let r=1;r<=25;r++){const k=c+':'+r;if(shown.has(k))continue;const p=pop.get(k);if(p===undefined||p<=t){shown.add(k);const sy=(r-1)*43-236,y0=Math.max(0,sy),y1=Math.min(839,sy+43);if(y1>y0)g.drawImage(src,(c-1)*43,y0,43,y1-y0,(c-1)*43,y0,43,y1-y0)}}}
-{const im=new Image();im.onload=()=>{heroIm=im;runReveal()};im.src=HERO_SRC}
+{const im=new Image();im.onload=()=>{heroIm=im};im.src=HERO_SRC}
 const defEl=$('#def'),DEF=defEl.textContent;defEl.textContent='';
-function typewrite(){if(defTyped)return;defTyped=true;if(reduce){defEl.textContent=DEF;return}
- const tn=document.createTextNode(''),car=document.createElement('i');car.className='caret';defEl.append(tn,car);
- let i=0;(function ty(){i=Math.min(DEF.length,i+1+(Math.random()<.3?1:0));tn.data=DEF.slice(0,i);if(i<DEF.length)setTimeout(ty,22+Math.random()*26);else setTimeout(()=>car.remove(),2800)})()}
-function runReveal(){if(!heroIm||heroRevealed||!heroStarted)return;heroRevealed=true;
- if(reduce){reveal(99,heroIm);return}
- const t0=performance.now();(function l(n){const t=(n-t0)/1000;reveal(t,heroIm);if(t<1.2)requestAnimationFrame(l)})(t0)}
-function startHero(){if(heroStarted)return;heroStarted=true;if(!heroT0)heroT0=performance.now();runReveal();
- if(reduce){typewrite();return}
- setTimeout(typewrite,1100)}
-/* ---------- loader: the 3s sequence from the Figma file; always plays out at least once, even when everything is cached ---------- */
+function typewrite(){if(defTyped)return;defTyped=true;
+ if(reduce){defEl.textContent=DEF;return}
+ defTn=document.createTextNode('');defCar=document.createElement('i');defCar.className='caret';defEl.append(defTn,defCar)}
+function startHero(){if(heroStarted)return;heroStarted=true;typewrite()}
+/* ---------- loader: the sequence from the Figma file, played by scrolling ---------- */
 {const ldr=$('#ldr'),lc=$('#ldc'),lg=lc.getContext('2d'),LDUR=3,C=4,IS=2.04,IOX=-238,IOY=-198,STAR=new Path2D('M71 135.7L66.6 134.5L65.1 135.2L63.5 133L61.9 132.9L59.4 129.7L58.7 126.5L59.1 120.6L58.3 115.4L52.8 99.7L48 91.6L36.5 92.8L16.3 98.8L10.7 98.5L3.4 97L0.4 93.2L1.4 88.4L3.2 86.5L10.4 81.5L16.9 79.1L19.4 76.5L20.2 74.6L25.2 73.3L29 70.6L28.3 67.8L23.8 65.4L23.4 62.3L21 59.5L17.5 59.1L16.7 57.1L15.5 57.1L12.3 52L10.7 52.8L9.1 51.6L8.3 47.6L7.1 47.2L4 43.3L0.4 35.4L0 28.8L0.4 27L2 26L1.6 24.2L11.9 21L14.3 23.4L15.5 22.6L18.6 24.2L22.2 29.7L28.1 34.1L32.9 40.2L38.5 43.8L41.9 48L45.7 48.7L47.2 47.8L48.8 44L50.8 42L51 40L56.3 34.9L55.9 33.7L57.9 33.3L56.7 31.7L59.7 31.4L60 27.5L63.1 26.5L63.9 23.8L65.9 22.9L67 19.1L71 13.1L69.8 11.1L73.8 3.2L77.5 2.3L78.8 0.3L81 1L83.2 0.1L86.7 0.4L88.7 1.7L90.2 4.2L92 5.2L94.8 13.5L94.1 14L95.2 16.3L93.2 19L93.6 23.7L94.4 24.6L92 27L92.3 30L91.3 32.8L87.4 38.5L86.4 41.5L86.9 44L82.2 51.8L78.9 69.4L82.7 71.5L88.8 71.4L90.4 73.8L100.3 75.2L103.1 75L110.8 77.3L113.5 80.4L115.4 80.5L116.7 82L118.2 87.7L117 93.6L110.2 97.3L97.7 96.6L95.2 94.6L92.4 93.7L82.1 94L82.1 96.2L83.9 100.5L82.1 106.7L82.9 107.5L83.2 110.9L81.7 113.4L80.9 122.2L79.3 124.4L78.3 129.5L76.6 130.5L73.4 135.3L71 135.7ZM65 62.7L68.2 59.6L68.8 57.4L68.6 51.6L69.8 44L68.9 42.5L68.1 42.7L64.5 49.8L59.7 54.4L58.3 59.1L60.5 59.6L63.5 62.9L65 62.7ZM42.4 78.9L47.7 76.4L54 76.6L55.5 75.4L53.7 74L49.8 72.1L48 71.8L44.8 72.6L44.9 74.6L42.4 78.9ZM67.8 94.8L69.3 95.2L69.4 92.8L68.8 92.1L69.4 91.6L66.2 91.2L67.8 94.8Z');
  const PASS=[1.333,2.267,3.267,4.4,5.333,6.8,7.4,8.467,9.8,10.8,12.733,13.6,14.667,15.2,17.2,18.2,19.467,20.133,21.933,22.933,24.2,24.867,26.933,28.467,30.067,31.867].map(p=>p*.03),
  INK=[30.8,32,33.6,35.267,37,38.933,40.2,42.4,44.4,45.933,47.333,50.067,52.333,53.8,56.733,58.733,60.733,62.4].map(p=>p*.03),
