@@ -28,7 +28,7 @@ body.lock{overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #app{width:var(--dw);margin:0 auto;position:relative;overflow-x:clip}
 .up{text-transform:uppercase}
-#herow{height:calc(900px + 270vh)}
+#herow{height:calc(900px + 470vh)}
 #hero{position:sticky;top:0;height:900px;overflow:hidden}
 #hero>*{position:absolute}
 #pic{left:420px;top:0;width:860px;height:839px;image-rendering:pixelated}
@@ -132,7 +132,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @keyframes ldhint{50%{opacity:.12}}
 body.m{background-position:10px 2px,10px 2px;-webkit-tap-highlight-color:transparent}
 .m #hero{height:930px}
-.m #herow{height:calc(930px + 270vh)}
+.m #herow{height:calc(930px + 470vh)}
 .m #t{left:28px;top:34px;width:300px;font:74px/88px var(--display)}
 .m #def{left:28px;top:262px;width:424px;font-size:11px;line-height:14px}
 .m #sub{left:28px;top:322px;width:424px;font-size:16px;line-height:19px}
@@ -278,7 +278,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000),k=1-Math.exp(-dt*8);l
  for(let i=0;i<36;i++){const t=bez(clamp((cb-i/35*(1-WIN))/WIN));bars1[i].style.transform=`scale(${.66+.34*t},${t})`}
  const wl=$('#wl');if(wl){const f=clamp(cw*8);$('#lgd').style.opacity=f;$('#wsrc').style.opacity=f;wl.style.strokeDashoffset=1-cw;document.querySelectorAll('.wd').forEach((d,i)=>{const t=clamp(cw*11-i);d.style.opacity=t;d.style.transform=`scale(${t})`})}
  HD.forEach((h,i)=>{const start=B[i]+ST[i].e-.5,tp=reduce?1:clamp((s-start)/2.1);h.cur+=(tp-h.cur)*k;if(Math.abs(h.cur-h.last)>.003)paint(h,h.cur);const b=stEl.children[i].querySelector('.b'),bp=reduce?1:clamp((s-(start+2.1+.28+i*.14))/.72); b.style.opacity=bp;b.style.transform=`translateY(${(1-bp)*14}px)`});
- {const hp=reduce?1:clamp((scrollY/VHR()-1.65)/.9);
+ {const hp=reduce?1:clamp((scrollY/VHR()-3.65)/.9);
   if(HH){HH.cur+=(hp-HH.cur)*k;if(Math.abs(HH.cur-HH.last)>.003)paint(HH,HH.cur)}
   if(heroIm)reveal(hp*1.2,heroIm);
   if(defTn){const n2=Math.round(hp*DEF.length);if(n2!==defN){defN=n2;defTn.data=DEF.slice(0,n2)}if(n2>=DEF.length&&defCar){defCar.remove();defCar=null}}}
@@ -373,9 +373,9 @@ function typewrite(){if(defTyped)return;defTyped=true;
   let y=FILL[0][1];for(const k of FILL)if(t>=k[0])y=k[1];if(t>=2)y=2;
   lg.save();lg.clip(STAR);lg.fillStyle='#c8ef3d';lg.fillRect(-2,-2+y,122,140);lg.restore();lg.setTransform(1,0,0,1,0,0)};
  const loop=now=>{const S=scrollY/VHR();
-  ldr.style.transform=`translateY(${-(Math.min(1,Math.max(0,(S-1)/.65))*102)}%)`;
-  ldr.classList.toggle('s',S>=1);
-  if(S<1.75)draw(Math.min(LDUR,Math.max(0,S)*LDUR));
+  ldr.style.transform=`translateY(${-(Math.min(1,Math.max(0,(S-3)/.65))*102)}%)`;
+  ldr.classList.toggle('s',S>=3);
+  if(S<3.75)draw(Math.min(LDUR,Math.max(0,S)*LDUR));
   requestAnimationFrame(loop)};
  layout();addEventListener('resize',layout);
  if(reduce)ldr.remove();else requestAnimationFrame(loop)}
