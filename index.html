@@ -335,6 +335,7 @@ let rt=0,lw=innerWidth;addEventListener('resize',()=>{if(innerWidth===lw)return;
 /* ---------- hero pixel reveal ---------- */
 const pic=$('#pic'),g=pic.getContext('2d');g.imageSmoothingEnabled=false;
 const pop=new Map(SQ.map(([c,r,t])=>[c+':'+r,t])),vis=new Set();
+for(let c=1;c<=20;c++)for(let r=21;r<=25;r++){const k=c+':'+r;if(!pop.has(k))pop.set(k,.08+hash(c,r)*1.02)}
 function reveal(t,src){if(!src)return;for(let c=1;c<=20;c++)for(let r=1;r<=25;r++){const k=c+':'+r,p=pop.get(k),on=p===undefined||p<=t;if(on===vis.has(k))continue;const sy=(r-1)*43-236,y0=Math.max(0,sy),y1=Math.min(839,sy+43);if(on){vis.add(k);if(y1>y0)g.drawImage(src,(c-1)*43,y0,43,y1-y0,(c-1)*43,y0,43,y1-y0)}else{vis.delete(k);if(y1>y0)g.clearRect((c-1)*43,y0,43,y1-y0)}}}
 {const im=new Image();im.onload=()=>{heroIm=im};im.src=HERO_SRC}
 const defEl=$('#def'),DEF=defEl.textContent;defEl.textContent='';
