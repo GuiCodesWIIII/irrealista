@@ -375,7 +375,7 @@ function typewrite(){if(defTyped)return;defTyped=true;
  const loop=now=>{const S=scrollY/VHR();
   ldr.style.transform=`translateY(${-(Math.min(1,Math.max(0,(S-3)/.65))*102)}%)`;
   ldr.classList.toggle('s',S>=3);
-  if(S<3.75)draw(Math.min(LDUR,Math.max(0,S)*LDUR));
+  if(S<3.75)draw(Math.min(LDUR,Math.max(0,S)*LDUR/3));
   requestAnimationFrame(loop)};
  layout();addEventListener('resize',layout);
  if(reduce)ldr.remove();else requestAnimationFrame(loop)}
