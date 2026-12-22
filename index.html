@@ -132,7 +132,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @keyframes ldhint{50%{opacity:.12}}
 body.m{background-position:10px 2px,10px 2px;-webkit-tap-highlight-color:transparent}
 .m #hero{height:930px}
-.m #herow{height:calc(930px + 550vh)}
+.m #herow{height:calc(930px + 640vh)}
 .m #t{left:28px;top:34px;width:300px;font:74px/88px var(--display)}
 .m #def{left:28px;top:262px;width:424px;font-size:11px;line-height:14px}
 .m #sub{left:28px;top:322px;width:424px;font-size:16px;line-height:19px}
@@ -282,7 +282,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000),k=1-Math.exp(-dt*8);l
   if(HH){HH.cur+=(hp-HH.cur)*k;if(Math.abs(HH.cur-HH.last)>.003)paint(HH,HH.cur)}
   if(heroIm)reveal(hp*1.2,heroIm);
   if(defTn){const n2=Math.round(hp*DEF.length);if(n2!==defN){defN=n2;defTn.data=DEF.slice(0,n2)}if(n2>=DEF.length&&defCar){defCar.remove();defCar=null}}
-   if(subTn){const sp=clamp((scrollY/VHR()-4.55)/.7),n3=Math.round(sp*SUB.length);if(n3!==subN){subN=n3;subTn.data=SUB.slice(0,n3)}if(n3>=SUB.length&&subCar){subCar.remove();subCar=null}}}
+   if(subTn){const sp=clamp((scrollY/VHR()-4.55)/(M?1.05:.7)),n3=Math.round(sp*SUB.length);if(n3!==subN){subN=n3;subTn.data=SUB.slice(0,n3)}if(n3>=SUB.length&&subCar){subCar.remove();subCar=null}}}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 /* ---------- headings: sprayed on letter by letter as you scroll ---------- */
