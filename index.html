@@ -29,6 +29,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #app{width:var(--dw);margin:0 auto;position:relative;overflow-x:clip}
 .up{text-transform:uppercase}
 #herow{height:calc(900px + 550vh)}
+#gap{height:400vh}
 #hero{position:sticky;top:0;height:900px;overflow:hidden}
 #hero>*{position:absolute}
 #pic{left:420px;top:0;width:860px;height:839px;image-rendering:pixelated}
@@ -212,7 +213,7 @@ H=[6,12,21,26,41,69,94,116,142,161,181,199,216,240,258,257,265,254,277,276,292,3
 const $=s=>document.querySelector(s),clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const M=Math.min(innerWidth,screen.width||innerWidth)<=820,DW=M?480:1280;document.body.classList.toggle('m',M);
 /* ---------- scroll layout (units = viewport heights) ---------- */
-const GAP=.7,ST=[{e:1.2,h:3.8},{e:.9,h:3.4},{e:.9,h:3.4},{e:.9,h:3.2}];
+const GAP=.7,ST=[{e:1.2,h:3.8},{e:.9,h:3.4},{e:.9,h:3.4},{e:.9,h:15}];
 const CH=ST.map(o=>o.e+1+o.h),B=[0,CH[0],CH[0]+CH[1],CH[0]+CH[1]+CH[2]];
 /* texts: [heading, body]; l/t in 1280 design px, t is measured from the chart top */
 const TX=[
@@ -262,6 +263,11 @@ const WX=[120.5,211.5,302.5,392.5,483.5,574.5,664.5,755.5,846.5,936.5,1027.5,111
 /* median wage line, added to the same chart (same values, baseline at 950) */
 WV=['1.096,7','1.107,9','1.133,3','1.170,3','1.209,9','1.250,8','1.294,1','1.368,0','1.466,7','1.582,7','1.526','1.611'];
 if(M){bars1=mobileChart(c1)}else{axes(c1);bars1=bars(c1,37,false)}
+const cEl=$('#chart'),yls=[...cEl.querySelectorAll('.y')],xls=[...cEl.querySelectorAll('.x')],srcs=[...cEl.querySelectorAll('.src')].filter(e=>e.id!=='wsrc'),ttlEl=cEl.querySelector('.ttl');
+let ttlAn=null,ttlA='',ttlBs=null,ttlB='',cN1=-1,cN2=-1;
+if(!reduce){yls.concat(xls).forEach(e=>e.style.opacity=0);srcs.forEach(e=>e.style.opacity=0);
+ if(ttlEl){const tsp=ttlEl.querySelector('span');if(tsp){ttlAn=ttlEl.firstChild;ttlA=ttlAn.data;ttlAn.data='';ttlBs=tsp;ttlB=ttlBs.textContent;ttlBs.textContent=''}else{ttlB=ttlEl.textContent;ttlEl.textContent=''}}
+ yls.sort((a,b)=>parseFloat(b.style.top)-parseFloat(a.style.top));xls.sort((a,b)=>parseFloat(a.style.left)-parseFloat(b.style.left))}
 if(!M){const NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg');sv.setAttribute('class','wg');sv.setAttribute('width',1180);sv.setAttribute('height',684);
  sv.innerHTML=`<polyline id="wl" pathLength="1" points="${WX.map((x,i)=>x+','+WY[i]).join(' ')}" fill="none" stroke="#aece33" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="1 1" stroke-dashoffset="${reduce?0:1}"/>`+WX.map((x,i)=>`<circle class="wd" cx="${x}" cy="${WY[i]}" r="4" fill="#aece33" style="transform-box:fill-box;transform-origin:center${reduce?'':';opacity:0;transform:scale(0)'}"><title>${2015+i} · €${WV[i]}</title></circle>`).join('');
  c1.appendChild(sv);const lg=document.createElement('div');lg.id='lgd';lg.className='wfade';lg.style.cssText='left:0;top:0;width:400px;height:130px';
@@ -277,6 +283,12 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000),k=1-Math.exp(-dt*8);l
  cb+=((reduce?1:clamp((s-BS)/(BE-BS)))-cb)*k;cw+=((reduce?1:clamp((s-WS)/(WE-WS)))-cw)*k;
  for(let i=0;i<36;i++){const t=bez(clamp((cb-i/35*(1-WIN))/WIN));bars1[i].style.transform=`scale(${.66+.34*t},${t})`}
  const wl=$('#wl');if(wl){const f=clamp(cw*8);$('#lgd').style.opacity=f;$('#wsrc').style.opacity=f;wl.style.strokeDashoffset=1-cw;document.querySelectorAll('.wd').forEach((d,i)=>{const t=clamp(cw*11-i);d.style.opacity=t;d.style.transform=`scale(${t})`})}
+ {if(!reduce){const gp=clamp((s-.12)/.6);
+   if(ttlAn){const n1c=Math.round(clamp((gp-.02)/.18)*ttlA.length);if(n1c!==cN1){cN1=n1c;ttlAn.data=ttlA.slice(0,n1c)}}
+   if(ttlBs){const n2c=Math.round(clamp((gp-.2)/.34)*ttlB.length);if(n2c!==cN2){cN2=n2c;ttlBs.textContent=ttlB.slice(0,n2c)}}
+   yls.forEach((e,i2)=>{const p=clamp((gp-(.18+.3*i2/Math.max(1,yls.length-1)))/.06);e.style.opacity=p;e.style.transform=`translateY(${(1-p)*8}px)`});
+   xls.forEach((e,i2)=>{const p=clamp((gp-(.45+.3*i2/Math.max(1,xls.length-1)))/.06);e.style.opacity=p;e.style.transform=`translateY(${(1-p)*8}px)`});
+   srcs.forEach(e=>e.style.opacity=clamp((gp-.8)/.15))}}
  HD.forEach((h,i)=>{const start=B[i]+ST[i].e-.5,tp=reduce?1:clamp((s-start)/2.1);h.cur+=(tp-h.cur)*k;if(Math.abs(h.cur-h.last)>.003)paint(h,h.cur);const b=stEl.children[i].querySelector('.b'),bp=reduce?1:clamp((s-(start+2.1+.28+i*.14))/.72); b.style.opacity=bp;b.style.transform=`translateY(${(1-bp)*14}px)`});
  {const hp=reduce?1:clamp((scrollY/VHR()-3.65)/.9);
   if(HH){HH.cur+=(hp-HH.cur)*k;if(Math.abs(HH.cur-HH.last)>.003)paint(HH,HH.cur)}
